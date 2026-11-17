@@ -8,6 +8,11 @@
 
 namespace AmxHelper
 {
+    // Quantidade de argumentos recebidos pela native (params[0] guarda o total em bytes).
+    inline cell ParamCount(const cell* params) noexcept
+    {
+        return params[0] / static_cast<cell>(sizeof(cell));
+    }
     struct NativeCache
     {
         AMX_NATIVE fnGetPlayerPos = nullptr;

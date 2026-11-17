@@ -11,11 +11,13 @@
 
 namespace Natives
 {
+    using AmxHelper::ParamCount;
+
     // native bool:GroundAndreas_Init(const file_path[] = "scriptfiles/SAfull.hmap");
     cell AMX_NATIVE_CALL GroundAndreas_Init(AMX* amx, cell* params)
     {
         std::string filePath = "scriptfiles/SAfull.hmap";
-        if (params[0] >= sizeof(cell))
+        if (ParamCount(params) >= 1)
         {
             std::string userPath;
             if (AmxHelper::GetString(amx, params[1], userPath) && !userPath.empty())
@@ -52,7 +54,7 @@ namespace Natives
     // native GetGroundZPos(Float:x, Float:y, &Float:z, bool:interpolate = true, bool:water_surface = true);
     cell AMX_NATIVE_CALL GetGroundZPos(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return 0;
         }
@@ -64,8 +66,8 @@ namespace Natives
             return 0;
         }
 
-        const bool interpolate = (params[0] >= 4 * sizeof(cell)) ? (params[4] != 0) : true;
-        const bool waterSurface = (params[0] >= 5 * sizeof(cell)) ? (params[5] != 0) : true;
+        const bool interpolate = (ParamCount(params) >= 4) ? (params[4] != 0) : true;
+        const bool waterSurface = (ParamCount(params) >= 5) ? (params[5] != 0) : true;
 
         float z = 0.0f;
         const bool success = HeightMap::Instance().GetZ(x, y, z, interpolate, waterSurface);
@@ -83,7 +85,7 @@ namespace Natives
     // T1 (C1): Safe bounds validation & zero std::vector allocations
     cell AMX_NATIVE_CALL GetGroundZPosBatch(AMX* amx, cell* params)
     {
-        if (params[0] < (4 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 4)
         {
             return 0;
         }
@@ -94,8 +96,8 @@ namespace Natives
             return 0;
         }
 
-        const bool interpolate = (params[0] >= 5 * sizeof(cell)) ? (params[5] != 0) : true;
-        const bool waterSurface = (params[0] >= 6 * sizeof(cell)) ? (params[6] != 0) : true;
+        const bool interpolate = (ParamCount(params) >= 5) ? (params[5] != 0) : true;
+        const bool waterSurface = (ParamCount(params) >= 6) ? (params[6] != 0) : true;
 
         cell* pX = nullptr;
         cell* pY = nullptr;
@@ -126,7 +128,7 @@ namespace Natives
     // native bool:GetGroundZPosArea(Float:minx, Float:miny, Float:maxx, Float:maxy, &Float:avg_z, &Float:max_z, &Float:min_z, bool:water_surface = true);
     cell AMX_NATIVE_CALL GetGroundZPosArea(AMX* amx, cell* params)
     {
-        if (params[0] < (7 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 7)
         {
             return 0;
         }
@@ -140,7 +142,7 @@ namespace Natives
             return 0;
         }
 
-        const bool waterSurface = (params[0] >= 8 * sizeof(cell)) ? (params[8] != 0) : true;
+        const bool waterSurface = (ParamCount(params) >= 8) ? (params[8] != 0) : true;
 
         float avgZ = 0.0f, maxZ = 0.0f, minZ = 0.0f;
         const bool success = HeightMap::Instance().GetGroundZPosArea(minX, minY, maxX, maxY, avgZ, maxZ, minZ, waterSurface);
@@ -164,7 +166,7 @@ namespace Natives
     // native bool:GetGroundZPosRadius(Float:center_x, Float:center_y, Float:radius, &Float:avg_z, &Float:max_z, &Float:min_z, bool:water_surface = true);
     cell AMX_NATIVE_CALL GetGroundZPosRadius(AMX* amx, cell* params)
     {
-        if (params[0] < (6 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 6)
         {
             return 0;
         }
@@ -177,7 +179,7 @@ namespace Natives
             return 0;
         }
 
-        const bool waterSurface = (params[0] >= 7 * sizeof(cell)) ? (params[7] != 0) : true;
+        const bool waterSurface = (ParamCount(params) >= 7) ? (params[7] != 0) : true;
 
         float avgZ = 0.0f, maxZ = 0.0f, minZ = 0.0f;
         const bool success = HeightMap::Instance().GetGroundZPosRadius(cx, cy, radius, avgZ, maxZ, minZ, waterSurface);
@@ -201,7 +203,7 @@ namespace Natives
     // native bool:IsWorldBlockingLine(Float:x1, Float:y1, Float:z1, Float:x2, Float:y2, Float:z2, &Float:hit_x = 0.0, &Float:hit_y = 0.0, &Float:hit_z = 0.0);
     cell AMX_NATIVE_CALL IsWorldBlockingLine(AMX* amx, cell* params)
     {
-        if (params[0] < (6 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 6)
         {
             return 0;
         }
@@ -221,7 +223,7 @@ namespace Natives
         float hitX = 0.0f, hitY = 0.0f, hitZ = 0.0f;
         const bool hit = HeightMap::Instance().RaycastLine(x1, y1, z1, x2, y2, z2, hitX, hitY, hitZ);
 
-        if (params[0] >= 7 * sizeof(cell))
+        if (ParamCount(params) >= 7)
         {
             cell* hxAddr = nullptr;
             if (amx_GetAddr(amx, params[7], &hxAddr) == AMX_ERR_NONE && hxAddr != nullptr)
@@ -229,7 +231,7 @@ namespace Natives
                 *hxAddr = FloatToCell(hitX);
             }
         }
-        if (params[0] >= 8 * sizeof(cell))
+        if (ParamCount(params) >= 8)
         {
             cell* hyAddr = nullptr;
             if (amx_GetAddr(amx, params[8], &hyAddr) == AMX_ERR_NONE && hyAddr != nullptr)
@@ -237,7 +239,7 @@ namespace Natives
                 *hyAddr = FloatToCell(hitY);
             }
         }
-        if (params[0] >= 9 * sizeof(cell))
+        if (ParamCount(params) >= 9)
         {
             cell* hzAddr = nullptr;
             if (amx_GetAddr(amx, params[9], &hzAddr) == AMX_ERR_NONE && hzAddr != nullptr)
@@ -252,7 +254,7 @@ namespace Natives
     // native bool:GetGroundNormal(Float:x, Float:y, &Float:nx, &Float:ny, &Float:nz, &Float:slope_degrees);
     cell AMX_NATIVE_CALL GetGroundNormal(AMX* amx, cell* params)
     {
-        if (params[0] < (6 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 6)
         {
             return 0;
         }
@@ -279,7 +281,7 @@ namespace Natives
     // native bool:GetGroundObjectRotation(Float:x, Float:y, Float:facing_angle, &Float:rx, &Float:ry);
     cell AMX_NATIVE_CALL GetGroundObjectRotation(AMX* amx, cell* params)
     {
-        if (params[0] < (5 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 5)
         {
             return 0;
         }
@@ -310,7 +312,7 @@ namespace Natives
     // native bool:GetGroundObjectPose(Float:x, Float:y, Float:facing_angle, Float:z_offset, &Float:z, &Float:rx, &Float:ry, bool:interpolate = true);
     cell AMX_NATIVE_CALL GetGroundObjectPose(AMX* amx, cell* params)
     {
-        if (params[0] < (7 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 7)
         {
             return 0;
         }
@@ -324,7 +326,7 @@ namespace Natives
             return 0;
         }
 
-        const bool interpolate = (params[0] >= (8 * static_cast<cell>(sizeof(cell)))) ? (params[8] != 0) : true;
+        const bool interpolate = (ParamCount(params) >= 8) ? (params[8] != 0) : true;
 
         float groundZ = 0.0f;
         if (!HeightMap::Instance().GetZ(x, y, groundZ, interpolate, true))
@@ -354,7 +356,7 @@ namespace Natives
     // native GetGroundTwoPointRotation(Float:x1, Float:y1, Float:x2, Float:y2, Float:z_offset, &Float:center_z, &Float:rx, &Float:ry, &Float:rz, bool:interpolate = true);
     cell AMX_NATIVE_CALL GetGroundTwoPointRotation(AMX* amx, cell* params)
     {
-        if (params[0] < (9 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 9)
         {
             return 0;
         }
@@ -369,7 +371,7 @@ namespace Natives
             return 0;
         }
 
-        const bool interpolate = (params[0] >= (10 * static_cast<cell>(sizeof(cell)))) ? (params[10] != 0) : true;
+        const bool interpolate = (ParamCount(params) >= 10) ? (params[10] != 0) : true;
 
         float z1 = 0.0f, z2 = 0.0f;
         if (!HeightMap::Instance().GetZ(x1, y1, z1, interpolate, true) ||
@@ -422,7 +424,7 @@ namespace Natives
     // native GetGroundLinePoints(Float:x1, Float:y1, Float:x2, Float:y2, Float:spacing, Float:z_offset, Float:out_x[], Float:out_y[], Float:out_z[], Float:out_rx[], Float:out_ry[], Float:out_rz[], max_points = sizeof(out_x));
     cell AMX_NATIVE_CALL GetGroundLinePoints(AMX* amx, cell* params)
     {
-        if (params[0] < (13 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 13)
         {
             return 0;
         }
@@ -503,7 +505,7 @@ namespace Natives
     // native bool:IsGroundUnderwater(Float:x, Float:y, &Float:water_depth = 0.0);
     cell AMX_NATIVE_CALL IsGroundUnderwater(AMX* amx, cell* params)
     {
-        if (params[0] < (2 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 2)
         {
             return 0;
         }
@@ -518,7 +520,7 @@ namespace Natives
         float waterDepth = 0.0f;
         const bool underwater = HeightMap::Instance().IsUnderwater(x, y, waterDepth);
 
-        if (params[0] >= 3 * sizeof(cell))
+        if (ParamCount(params) >= 3)
         {
             cell* pDepth = nullptr;
             if (amx_GetAddr(amx, params[3], &pDepth) == AMX_ERR_NONE && pDepth != nullptr)
@@ -533,7 +535,7 @@ namespace Natives
     // native bool:GetGroundClearance(Float:x, Float:y, Float:z, &Float:clearance, &bool:is_underground);
     cell AMX_NATIVE_CALL GetGroundClearance(AMX* amx, cell* params)
     {
-        if (params[0] < (5 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 5)
         {
             return 0;
         }
@@ -565,7 +567,7 @@ namespace Natives
     // native bool:IsPointUnderGround(Float:x, Float:y, Float:z, Float:tolerance = 0.2);
     cell AMX_NATIVE_CALL IsPointUnderGround(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return 0;
         }
@@ -583,7 +585,7 @@ namespace Natives
             return 0; // Points submerged in water are in a water volume, not underground
         }
 
-        const float tolerance = (params[0] >= 4 * sizeof(cell)) ? amx_ctof(params[4]) : 0.2f;
+        const float tolerance = (ParamCount(params) >= 4) ? amx_ctof(params[4]) : 0.2f;
 
         float groundZ = 0.0f;
         if (!HeightMap::Instance().GetZ(x, y, groundZ, true, true))
@@ -707,13 +709,13 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL IsPlayerUnderGround(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int playerId = static_cast<int>(params[1]);
-        const bool ignoreInteriors = (params[0] >= 2 * sizeof(cell)) ? (params[2] != 0) : true;
+        const bool ignoreInteriors = (ParamCount(params) >= 2) ? (params[2] != 0) : true;
 
         if (ignoreInteriors && AmxHelper::GetPlayerInterior(amx, playerId) != 0)
         {
@@ -751,13 +753,13 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL IsVehicleUnderGround(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int vehicleId = static_cast<int>(params[1]);
-        const bool ignoreInteriors = (params[0] >= 2 * sizeof(cell)) ? (params[2] != 0) : true;
+        const bool ignoreInteriors = (ParamCount(params) >= 2) ? (params[2] != 0) : true;
 
         return VehicleUnderGround(amx, vehicleId, ignoreInteriors) ? 1 : 0;
     }
@@ -766,16 +768,16 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL IsPlayerOnGround(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int playerId = static_cast<int>(params[1]);
-        const float maxClearance = (params[0] >= 2 * sizeof(cell)) ? amx_ctof(params[2]) : 0.35f;
-        const bool checkSlope = (params[0] >= 3 * sizeof(cell)) ? (params[3] != 0) : true;
-        const bool allowWater = (params[0] >= 4 * sizeof(cell)) ? (params[4] != 0) : false;
-        const bool ignoreInteriors = (params[0] >= 5 * sizeof(cell)) ? (params[5] != 0) : true;
+        const float maxClearance = (ParamCount(params) >= 2) ? amx_ctof(params[2]) : 0.35f;
+        const bool checkSlope = (ParamCount(params) >= 3) ? (params[3] != 0) : true;
+        const bool allowWater = (ParamCount(params) >= 4) ? (params[4] != 0) : false;
+        const bool ignoreInteriors = (ParamCount(params) >= 5) ? (params[5] != 0) : true;
 
         if (ignoreInteriors && AmxHelper::GetPlayerInterior(amx, playerId) != 0)
         {
@@ -831,16 +833,16 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL IsVehicleOnGround(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int vehicleId = static_cast<int>(params[1]);
-        const float maxClearance = (params[0] >= 2 * sizeof(cell)) ? amx_ctof(params[2]) : 0.35f;
-        const bool checkUpsideDown = (params[0] >= 3 * sizeof(cell)) ? (params[3] != 0) : true;
-        const bool allowWater = (params[0] >= 4 * sizeof(cell)) ? (params[4] != 0) : false;
-        const bool ignoreInteriors = (params[0] >= 5 * sizeof(cell)) ? (params[5] != 0) : true;
+        const float maxClearance = (ParamCount(params) >= 2) ? amx_ctof(params[2]) : 0.35f;
+        const bool checkUpsideDown = (ParamCount(params) >= 3) ? (params[3] != 0) : true;
+        const bool allowWater = (ParamCount(params) >= 4) ? (params[4] != 0) : false;
+        const bool ignoreInteriors = (ParamCount(params) >= 5) ? (params[5] != 0) : true;
 
         return VehicleOnGround(amx, vehicleId, maxClearance, checkUpsideDown, allowWater, ignoreInteriors) ? 1 : 0;
     }
@@ -848,7 +850,7 @@ namespace Natives
     // native Float:GetPointGroundDistance(Float:x, Float:y, Float:z);
     cell AMX_NATIVE_CALL GetPointGroundDistance(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return FloatToCell(0.0f);
         }
@@ -874,13 +876,13 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL GetPlayerGroundDistance(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return FloatToCell(0.0f);
         }
 
         const int playerId = static_cast<int>(params[1]);
-        const bool ignoreInteriors = (params[0] >= 2 * sizeof(cell)) ? (params[2] != 0) : true;
+        const bool ignoreInteriors = (ParamCount(params) >= 2) ? (params[2] != 0) : true;
 
         if (ignoreInteriors && AmxHelper::GetPlayerInterior(amx, playerId) != 0)
         {
@@ -913,13 +915,13 @@ namespace Natives
     // Interior-aware
     cell AMX_NATIVE_CALL GetVehicleGroundDistance(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return FloatToCell(0.0f);
         }
 
         const int vehicleId = static_cast<int>(params[1]);
-        const bool ignoreInteriors = (params[0] >= 2 * sizeof(cell)) ? (params[2] != 0) : true;
+        const bool ignoreInteriors = (ParamCount(params) >= 2) ? (params[2] != 0) : true;
 
         return FloatToCell(VehicleGroundDistance(amx, vehicleId, ignoreInteriors));
     }
@@ -928,7 +930,7 @@ namespace Natives
     // native bool:IsPointInWater(Float:x, Float:y, Float:z, weatherid = -1);
     cell AMX_NATIVE_CALL IsPointInWater(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return 0;
         }
@@ -936,7 +938,7 @@ namespace Natives
         const float x = amx_ctof(params[1]);
         const float y = amx_ctof(params[2]);
         const float z = amx_ctof(params[3]);
-        int weatherId = (params[0] >= 4 * sizeof(cell)) ? static_cast<int>(params[4]) : -1;
+        int weatherId = (ParamCount(params) >= 4) ? static_cast<int>(params[4]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, -1);
@@ -948,7 +950,7 @@ namespace Natives
     // native bool:IsPointUnderWater(Float:x, Float:y, Float:z, weatherid = -1);
     cell AMX_NATIVE_CALL IsPointUnderWater(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return 0;
         }
@@ -956,7 +958,7 @@ namespace Natives
         const float x = amx_ctof(params[1]);
         const float y = amx_ctof(params[2]);
         const float z = amx_ctof(params[3]);
-        int weatherId = (params[0] >= 4 * sizeof(cell)) ? static_cast<int>(params[4]) : -1;
+        int weatherId = (ParamCount(params) >= 4) ? static_cast<int>(params[4]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, -1);
@@ -968,13 +970,13 @@ namespace Natives
     // native bool:IsPlayerInWater(playerid, weatherid = -1);
     cell AMX_NATIVE_CALL IsPlayerInWater(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int playerId = static_cast<int>(params[1]);
-        int weatherId = (params[0] >= 2 * sizeof(cell)) ? static_cast<int>(params[2]) : -1;
+        int weatherId = (ParamCount(params) >= 2) ? static_cast<int>(params[2]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, playerId);
@@ -992,13 +994,13 @@ namespace Natives
     // native bool:IsPlayerUnderWater(playerid, weatherid = -1);
     cell AMX_NATIVE_CALL IsPlayerUnderWater(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int playerId = static_cast<int>(params[1]);
-        int weatherId = (params[0] >= 2 * sizeof(cell)) ? static_cast<int>(params[2]) : -1;
+        int weatherId = (ParamCount(params) >= 2) ? static_cast<int>(params[2]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, playerId);
@@ -1016,13 +1018,13 @@ namespace Natives
     // native bool:IsVehicleInWater(vehicleid, weatherid = -1);
     cell AMX_NATIVE_CALL IsVehicleInWater(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int vehicleId = static_cast<int>(params[1]);
-        int weatherId = (params[0] >= 2 * sizeof(cell)) ? static_cast<int>(params[2]) : -1;
+        int weatherId = (ParamCount(params) >= 2) ? static_cast<int>(params[2]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, -1);
@@ -1047,13 +1049,13 @@ namespace Natives
     // native bool:IsVehicleUnderWater(vehicleid, weatherid = -1);
     cell AMX_NATIVE_CALL IsVehicleUnderWater(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
 
         const int vehicleId = static_cast<int>(params[1]);
-        int weatherId = (params[0] >= 2 * sizeof(cell)) ? static_cast<int>(params[2]) : -1;
+        int weatherId = (ParamCount(params) >= 2) ? static_cast<int>(params[2]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, -1);
@@ -1078,14 +1080,14 @@ namespace Natives
     // native bool:GetWaterLevel(Float:x, Float:y, &Float:water_z, weatherid = -1);
     cell AMX_NATIVE_CALL GetWaterLevel(AMX* amx, cell* params)
     {
-        if (params[0] < (3 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 3)
         {
             return 0;
         }
 
         const float x = amx_ctof(params[1]);
         const float y = amx_ctof(params[2]);
-        int weatherId = (params[0] >= 4 * sizeof(cell)) ? static_cast<int>(params[4]) : -1;
+        int weatherId = (ParamCount(params) >= 4) ? static_cast<int>(params[4]) : -1;
         if (weatherId < 0)
         {
             weatherId = AmxHelper::GetServerWeather(amx, -1);
@@ -1106,7 +1108,7 @@ namespace Natives
     // native bool:GroundAndreas_SetVehicleInterior(vehicleid, interiorid);
     cell AMX_NATIVE_CALL GroundAndreas_SetVehicleInterior(AMX* amx, cell* params)
     {
-        if (params[0] < (2 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 2)
         {
             return 0;
         }
@@ -1124,7 +1126,7 @@ namespace Natives
     // native bool:GroundAndreasRemoveBuilding(modelid, Float:x, Float:y, Float:z, Float:radius);
     cell AMX_NATIVE_CALL GroundAndreasRemoveBuilding(AMX* amx, cell* params)
     {
-        if (params[0] < (5 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 5)
         {
             return 0;
         }
@@ -1141,7 +1143,7 @@ namespace Natives
     // native bool:ApplyObjectToGroundAndreas(modelid, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, bool:force_replace = false, Float:custom_size_x = 0.0, Float:custom_size_y = 0.0, Float:custom_size_z = 0.0);
     cell AMX_NATIVE_CALL ApplyObjectToGroundAndreas(AMX* amx, cell* params)
     {
-        if (params[0] < (7 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 7)
         {
             return 0;
         }
@@ -1154,10 +1156,10 @@ namespace Natives
         const float ry = amx_ctof(params[6]);
         const float rz = amx_ctof(params[7]);
 
-        const bool forceReplace = (params[0] >= 8 * sizeof(cell)) ? (params[8] != 0) : false;
-        const float customSizeX = (params[0] >= 9 * sizeof(cell)) ? amx_ctof(params[9]) : 0.0f;
-        const float customSizeY = (params[0] >= 10 * sizeof(cell)) ? amx_ctof(params[10]) : 0.0f;
-        const float customSizeZ = (params[0] >= 11 * sizeof(cell)) ? amx_ctof(params[11]) : 0.0f;
+        const bool forceReplace = (ParamCount(params) >= 8) ? (params[8] != 0) : false;
+        const float customSizeX = (ParamCount(params) >= 9) ? amx_ctof(params[9]) : 0.0f;
+        const float customSizeY = (ParamCount(params) >= 10) ? amx_ctof(params[10]) : 0.0f;
+        const float customSizeZ = (ParamCount(params) >= 11) ? amx_ctof(params[11]) : 0.0f;
 
         return HeightMap::Instance().ApplyObject(modelId, x, y, z, rx, ry, rz, forceReplace, customSizeX, customSizeY, customSizeZ) ? 1 : 0;
     }
@@ -1166,7 +1168,7 @@ namespace Natives
     // T12 (M8): Path restricted to scriptfiles
     cell AMX_NATIVE_CALL SaveGroundAndreasPatches(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
@@ -1190,7 +1192,7 @@ namespace Natives
     // T12 (M8): Path restricted to scriptfiles
     cell AMX_NATIVE_CALL LoadGroundAndreasPatches(AMX* amx, cell* params)
     {
-        if (params[0] < static_cast<cell>(sizeof(cell)))
+        if (ParamCount(params) < 1)
         {
             return 0;
         }
@@ -1213,14 +1215,14 @@ namespace Natives
     // native bool:IsGroundSafeForSpawn(Float:x, Float:y, Float:max_slope = 15.0);
     cell AMX_NATIVE_CALL IsGroundSafeForSpawn(AMX* amx, cell* params)
     {
-        if (params[0] < (2 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 2)
         {
             return 0;
         }
 
         const float x = amx_ctof(params[1]);
         const float y = amx_ctof(params[2]);
-        const float maxSlope = (params[0] >= 3 * sizeof(cell)) ? amx_ctof(params[3]) : 15.0f;
+        const float maxSlope = (ParamCount(params) >= 3) ? amx_ctof(params[3]) : 15.0f;
 
         return HeightMap::Instance().IsSafeForSpawn(x, y, maxSlope) ? 1 : 0;
     }
@@ -1228,15 +1230,15 @@ namespace Natives
     // native bool:GetSafeGroundSpawn(Float:search_x, Float:search_y, &Float:safe_x, &Float:safe_y, &Float:safe_z, Float:max_slope = 15.0, Float:search_radius = 50.0);
     cell AMX_NATIVE_CALL GetSafeGroundSpawn(AMX* amx, cell* params)
     {
-        if (params[0] < (5 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 5)
         {
             return 0;
         }
 
         const float searchX = amx_ctof(params[1]);
         const float searchY = amx_ctof(params[2]);
-        const float maxSlope = (params[0] >= 6 * sizeof(cell)) ? amx_ctof(params[6]) : 15.0f;
-        const float searchRadius = (params[0] >= 7 * sizeof(cell)) ? amx_ctof(params[7]) : 50.0f;
+        const float maxSlope = (ParamCount(params) >= 6) ? amx_ctof(params[6]) : 15.0f;
+        const float searchRadius = (ParamCount(params) >= 7) ? amx_ctof(params[7]) : 50.0f;
 
         float safeX = 0.0f, safeY = 0.0f, safeZ = 0.0f;
         const bool found = HeightMap::Instance().GetSafeSpawn(searchX, searchY, safeX, safeY, safeZ, maxSlope, searchRadius);
@@ -1260,7 +1262,7 @@ namespace Natives
     // native bool:GetGroundImpactTime(Float:x, Float:y, Float:z, Float:vz, &Float:seconds_to_impact, &Float:impact_z, Float:gravity = 9.8);
     cell AMX_NATIVE_CALL GetGroundImpactTime(AMX* amx, cell* params)
     {
-        if (params[0] < (6 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 6)
         {
             return 0;
         }
@@ -1269,7 +1271,7 @@ namespace Natives
         const float y = amx_ctof(params[2]);
         const float z = amx_ctof(params[3]);
         const float vz = amx_ctof(params[4]);
-        const float gravity = (params[0] >= 7 * sizeof(cell)) ? amx_ctof(params[7]) : 9.8f;
+        const float gravity = (ParamCount(params) >= 7) ? amx_ctof(params[7]) : 9.8f;
 
         float secondsToImpact = 0.0f, impactZ = 0.0f;
         const bool success = HeightMap::Instance().GetImpactTime(x, y, z, vz, secondsToImpact, impactZ, gravity);
@@ -1290,7 +1292,7 @@ namespace Natives
     // native bool:IsPointInRadarShadow(Float:radar_x, Float:radar_y, Float:radar_z, Float:target_x, Float:target_y, Float:target_z);
     cell AMX_NATIVE_CALL IsPointInRadarShadow(AMX* amx, cell* params)
     {
-        if (params[0] < (6 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 6)
         {
             return 0;
         }
@@ -1308,7 +1310,7 @@ namespace Natives
     // native bool:GetAreaElevationStats(Float:minx, Float:miny, Float:maxx, Float:maxy, &Float:min_z, &Float:max_z, &Float:avg_z, &Float:max_slope_deg);
     cell AMX_NATIVE_CALL GetAreaElevationStats(AMX* amx, cell* params)
     {
-        if (params[0] < (8 * static_cast<cell>(sizeof(cell))))
+        if (ParamCount(params) < 8)
         {
             return 0;
         }

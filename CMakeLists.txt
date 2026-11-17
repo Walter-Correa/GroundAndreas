@@ -107,12 +107,21 @@ if(UNIX)
   set_property(TARGET GroundAndreas APPEND_STRING PROPERTY COMPILE_FLAGS " -fvisibility=hidden")
 endif()
 
-if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
+if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR
+   CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   set_property(TARGET GroundAndreas APPEND_STRING PROPERTY COMPILE_FLAGS " -Wall")
+endif()
+
+if(MSVC)
+  target_compile_options(GroundAndreas PRIVATE /W3 /external:W0
+    "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/sdk"
+    "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/sdk/amx")
 endif()
 
 # Native open.mp Component Target
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/CMakeLists.txt")
+  # Compatibilidade dos submódulos do open.mp-sdk (glm, span-lite...) com CMake 4.x
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "Minimum CMake policy version for submodules" FORCE)
   add_subdirectory(lib/open.mp-sdk)
   add_library(GroundAndreas-Component MODULE ${GROUNDANDREAS_COMMON_SOURCES} src/component.cpp)
   target_compile_definitions(GroundAndreas-Component PRIVATE OMP_COMPONENT)
@@ -123,6 +132,20 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/CMakeLists.txt")
     target_link_libraries(GroundAndreas-Component PRIVATE pthread rt)
     target_link_options(GroundAndreas-Component PRIVATE -static-libstdc++ -static-libgcc)
     set_property(TARGET GroundAndreas-Component APPEND_STRING PROPERTY COMPILE_FLAGS " -fvisibility=hidden")
+  endif()
+  if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR
+     CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    set_property(TARGET GroundAndreas-Component APPEND_STRING PROPERTY COMPILE_FLAGS " -Wall")
+    target_include_directories(GroundAndreas-Component SYSTEM PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/include
+      ${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/lib/glm)
+  endif()
+  if(MSVC)
+    target_compile_options(GroundAndreas-Component PRIVATE /W3 /external:W0
+      "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/sdk"
+      "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/sdk/amx"
+      "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/include"
+      "/external:I${CMAKE_CURRENT_SOURCE_DIR}/lib/open.mp-sdk/lib/glm")
   endif()
   set_target_properties(GroundAndreas-Component PROPERTIES PREFIX "")
   set_target_properties(GroundAndreas-Component PROPERTIES OUTPUT_NAME "GroundAndreas")

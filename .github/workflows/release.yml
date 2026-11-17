@@ -29,7 +29,7 @@ jobs:
           Write-Host "Version consistent across all files: $incVer"
 
       - name: Configure CMake (Win32)
-        run: cmake -B build -A Win32 -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -A Win32
 
       - name: Build Release (Win32)
         run: cmake --build build --config Release
